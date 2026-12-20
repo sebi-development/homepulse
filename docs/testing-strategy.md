@@ -21,7 +21,7 @@ flowchart TB
 | End-to-end | Playwright + Compose | User journeys through the browser with the simulator running | Toggle a light → UI shows pending → confirmed within 1 s |
 | Performance | k6 or a Node script + SQL | Measurements for the evaluation chapter | Ingestion rate, sensor-to-screen latency, 30-day chart query time with and without Timescale |
 
-**Why Testcontainers instead of a shared Compose stack in CI:** each suite gets a fresh, isolated broker and database, tests can run in parallel, and the same command works locally and in CI. A shared stack is simpler but leaks state between tests.
+**Why Testcontainers instead of a shared Compose stack in CI:** each suite gets a fresh, isolated broker and database, tests can run in parallel, and the same command works locally and in CI. A shared stack is simpler but leaks state between tests. On macOS the containers run in Colima, which needs three environment variables and a port-plus-readiness wait strategy ([development setup](development-setup.md#environment-variables-for-testcontainers)).
 
 **Why not mock MQTT and the database in integration tests:** the riskiest code is exactly the glue to those systems (topic wildcards, QoS, SQL for hypertables). Mocks would hide those bugs.
 
@@ -34,7 +34,7 @@ flowchart LR
     install --> types["typecheck"]
     install --> unit["unit +<br/>contract tests"]
     lint & types & unit --> integ["integration tests<br/>(Testcontainers)"]
-    integ --> build["build images<br/>amd64 + arm64"]
+    integ --> build["build images<br/>amd64 + arm64<br/>(native arm64 runner)"]
     build --> e2e["e2e smoke<br/>(main branch only)"]
 ```
 

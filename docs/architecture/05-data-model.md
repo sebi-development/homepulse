@@ -1,6 +1,6 @@
 # 5. Data model
 
-One PostgreSQL 16 database with the TimescaleDB extension ([ADR-0005](../adr/0005-postgres-timescaledb.md)). Relational tables describe the home; one hypertable stores telemetry.
+One PostgreSQL 18 database with the TimescaleDB extension ([ADR-0005](../adr/0005-postgres-timescaledb.md), version per [ADR-0009](../adr/0009-toolchain-refresh-node-26.md)). Relational tables describe the home; one hypertable stores telemetry.
 
 ```mermaid
 erDiagram

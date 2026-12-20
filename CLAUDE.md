@@ -26,10 +26,16 @@ Read `docs/architecture/README.md` and the ADRs in `docs/adr/` before changing s
 
 ## Stack
 
-TypeScript (strict) everywhere · pnpm workspaces · Node.js 22 LTS.
+TypeScript (strict) everywhere · pnpm workspaces · Node.js 26 LTS running `.ts` natively (type stripping, no build step) ([ADR-0009](docs/adr/0009-toolchain-refresh-node-26.md)).
 Web: React 19, Vite, Tailwind CSS v4, TanStack Query + Router, Recharts, shadcn/ui.
 API: Fastify 5, Zod (fastify-type-provider-zod), @fastify/websocket, @fastify/swagger, Drizzle ORM, MQTT.js.
-Infra: Mosquitto 2, PostgreSQL 16 + TimescaleDB, Docker Compose. Tests: Vitest, Testcontainers, Playwright.
+Infra: Mosquitto 2.1, PostgreSQL 18 + TimescaleDB 2.32, Docker Compose. Tests: Vitest, Testcontainers, Playwright.
+Tooling: TypeScript 7, Oxlint (type-aware), dependency-cruiser, Prettier.
+
+## Local environment
+
+- macOS + Colima (profile `homepulse`); setup and Testcontainers settings in `docs/development-setup.md`. Use `127.0.0.1`, never `localhost`.
+- Runtime-neutral code: erasable TypeScript only (no `enum`, no parameter properties), `node:` built-ins, no `Bun.*` APIs.
 
 ## Commands
 
