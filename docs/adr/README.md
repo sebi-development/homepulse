@@ -14,5 +14,6 @@ A decision is never edited after it is accepted. If it changes, a new ADR supers
 | [0006](0006-websocket-push-rest-commands.md) | WebSocket for push, REST for commands | Accepted | 2026-11-26 |
 | [0007](0007-simulation-first.md) | Simulation first, hardware later | Accepted | 2026-11-26 |
 | [0008](0008-auth-deferred-with-seam.md) | Defer authentication, keep an auth seam | Accepted | 2026-11-26 |
+| [0009](0009-toolchain-refresh-node-26.md) | Refresh the toolchain and stay on Node.js (version 26 LTS) | Accepted | 2026-12-21 |
 
 New ADR: copy [0000-template.md](0000-template.md), take the next number, open a PR.

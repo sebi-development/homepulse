@@ -58,7 +58,7 @@ Solid arrows show the allowed direction of dependency. Dotted lines connect a po
 
 | Rule | Why | Enforced by |
 | --- | --- | --- |
-| `domain/` imports no framework or I/O library | Logic is unit-testable with fakes, and swapping a library never touches it | ESLint `no-restricted-imports` |
+| `domain/` imports no framework or I/O library | Logic is unit-testable with fakes, and swapping a library never touches it | dependency-cruiser rule in CI ([ADR-0009](../adr/0009-toolchain-refresh-node-26.md)) |
 | A module never imports another module | Prevents spaghetti; modules stay replaceable | dependency-cruiser rule in CI |
 | Modules talk via domain events or ports | Adding a feature means adding a subscriber, not editing a producer | Code review, ADR-0003 |
 | Only `app.ts` constructs adapters | One place to see and change wiring | Code review |

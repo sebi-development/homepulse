@@ -5,7 +5,7 @@
 > Bachelor's thesis project, VŠB – Technical University of Ostrava, Faculty of Electrical Engineering and Computer Science.
 > *Development of a Web Application for Local Smart Home Monitoring and Control* (*Vývoj webové aplikace pro lokální správu a monitoring chytré domácnosti*).
 
-**Status:** Milestone 0, foundations. Architecture, decisions and roadmap are defined; the runnable skeleton is next. See the [roadmap](docs/roadmap.md).
+**Status:** Milestone 0, foundations. Architecture, decisions and roadmap are defined; the runnable skeleton is next. See the [roadmap](docs/roadmap.md) and the [foundation build plan](docs/build-plan.md).
 
 ---
 
@@ -26,10 +26,10 @@ flowchart LR
 
     subgraph lan["Local network · Docker Compose"]
         web["Web<br/><i>React 19 + Vite, served by nginx</i>"]
-        api["API<br/><i>Node.js 22 + Fastify</i><br/>REST, WebSocket, ingestion, rules"]
-        broker["MQTT broker<br/><i>Eclipse Mosquitto 2</i>"]
-        db[("PostgreSQL 16<br/>+ TimescaleDB")]
-        sim["Device simulator<br/><i>Node.js + MQTT.js</i>"]
+        api["API<br/><i>Node.js 26 + Fastify</i><br/>REST, WebSocket, ingestion, rules"]
+        broker["MQTT broker<br/><i>Eclipse Mosquitto 2.1</i>"]
+        db[("PostgreSQL 18<br/>+ TimescaleDB")]
+        sim["Device simulator<br/><i>Node.js 26 + MQTT.js</i>"]
     end
 
     hw["Physical devices<br/><i>ESP32, Zigbee2MQTT</i><br/>(later milestone)"]
@@ -53,11 +53,12 @@ Devices only ever talk MQTT to the broker, and the browser only ever talks HTTP 
 | API | Fastify 5, Zod, @fastify/websocket, Drizzle ORM | [ADR-0002](docs/adr/0002-typescript-monorepo.md) |
 | Architecture style | Modular monolith, ports and adapters | [ADR-0003](docs/adr/0003-modular-monolith-ports-and-adapters.md) |
 | Device protocol | MQTT via Eclipse Mosquitto, versioned topic contract | [ADR-0004](docs/adr/0004-mqtt-device-boundary.md) |
-| Storage | PostgreSQL 16 + TimescaleDB | [ADR-0005](docs/adr/0005-postgres-timescaledb.md) |
+| Storage | PostgreSQL 18 + TimescaleDB | [ADR-0005](docs/adr/0005-postgres-timescaledb.md), [ADR-0009](docs/adr/0009-toolchain-refresh-node-26.md) |
 | Real-time | WebSocket push, commands over REST | [ADR-0006](docs/adr/0006-websocket-push-rest-commands.md) |
 | Devices | Simulation first, real hardware later | [ADR-0007](docs/adr/0007-simulation-first.md) |
 | Security | No auth in v1, auth seam from day one | [ADR-0008](docs/adr/0008-auth-deferred-with-seam.md) |
-| Runtime | Docker Compose, amd64 + arm64 images | |
+| Runtime | Node.js 26 LTS running TypeScript natively; Docker Compose, amd64 + arm64 images | [ADR-0009](docs/adr/0009-toolchain-refresh-node-26.md) |
+| Tooling | pnpm, TypeScript 7, Oxlint, dependency-cruiser | [ADR-0009](docs/adr/0009-toolchain-refresh-node-26.md) |
 | Quality | Vitest, Testcontainers, Playwright, GitHub Actions | [Testing strategy](docs/testing-strategy.md) |
 
 ## Repository layout
@@ -71,8 +72,9 @@ homepulse/
 │   └── analytics/    optional Python service (later)
 ├── packages/
 │   ├── contracts/    Zod schemas shared by web, api and simulator
-│   └── config/       shared tsconfig, ESLint and Prettier presets
+│   └── config/       shared tsconfig, Oxlint and Prettier presets
 ├── infra/            Compose files, Mosquitto and database config
+├── scripts/          developer scripts (Colima VM setup)
 ├── docs/             architecture, ADRs, roadmap, testing strategy
 └── e2e/              Playwright end-to-end tests
 ```
@@ -96,4 +98,6 @@ The simulator starts automatically, so the dashboard shows live data on first ru
 - [MQTT device contract](docs/architecture/06-mqtt-contract.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Roadmap and milestones](docs/roadmap.md)
+- [Foundation build plan, checkpoints C0 to C9](docs/build-plan.md)
 - [Testing and demonstration strategy](docs/testing-strategy.md)
+- [Development setup (macOS + Colima)](docs/development-setup.md)

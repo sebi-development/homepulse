@@ -9,9 +9,9 @@ flowchart LR
     subgraph compose["Docker Compose · one host on the LAN"]
         direction LR
         web["<b>Web</b><br/><i>[nginx + React 19 SPA]</i><br/>Serves the UI; reverse-proxies<br/>/api and /ws to the API"]
-        api["<b>API</b><br/><i>[Node.js 22 + Fastify]</i><br/>REST + WebSocket, MQTT ingestion,<br/>rules engine, command tracking"]
-        broker["<b>MQTT broker</b><br/><i>[Eclipse Mosquitto 2]</i><br/>Device message bus,<br/>retained state, Last Will"]
-        db[("<b>Database</b><br/><i>[PostgreSQL 16 + TimescaleDB]</i><br/>Devices, rules, commands,<br/>telemetry hypertable")]
+        api["<b>API</b><br/><i>[Node.js 26 + Fastify]</i><br/>REST + WebSocket, MQTT ingestion,<br/>rules engine, command tracking"]
+        broker["<b>MQTT broker</b><br/><i>[Eclipse Mosquitto 2.1]</i><br/>Device message bus,<br/>retained state, Last Will"]
+        db[("<b>Database</b><br/><i>[PostgreSQL 18 + TimescaleDB]</i><br/>Devices, rules, commands,<br/>telemetry hypertable")]
         sim["<b>Simulator</b><br/><i>[Node.js + MQTT.js]</i><br/>Virtual devices and<br/>demo scenarios"]
     end
 
@@ -39,14 +39,14 @@ flowchart LR
 | Container | Technology | Responsibility | Exposed |
 | --- | --- | --- | --- |
 | Web | nginx serving the Vite build of the React app | Static UI; single origin for the browser by proxying `/api` and `/ws`, so no CORS | `:8080` |
-| API | Node.js 22, Fastify 5, Drizzle, MQTT.js | The only gateway: REST and WebSocket for the browser, ingestion and commands over MQTT, automations, persistence | internal |
-| MQTT broker | Eclipse Mosquitto 2 | Pub/sub for devices; password file and ACLs; retained state and Last Will for availability | `:1883` on LAN for real devices |
-| Database | PostgreSQL 16 + TimescaleDB | Relational data and telemetry hypertable with continuous aggregates and retention | internal |
-| Simulator | Node.js, MQTT.js | Virtual devices that implement the MQTT contract | internal |
+| API | Node.js 26, Fastify 5, Drizzle, MQTT.js | The only gateway: REST and WebSocket for the browser, ingestion and commands over MQTT, automations, persistence | internal |
+| MQTT broker | Eclipse Mosquitto 2.1 | Pub/sub for devices; password-file and ACL-file plugins; retained state and Last Will for availability | `:1883` on LAN for real devices |
+| Database | PostgreSQL 18 + TimescaleDB | Relational data and telemetry hypertable with continuous aggregates and retention | internal |
+| Simulator | Node.js 26, MQTT.js | Virtual devices that implement the MQTT contract | internal |
 
 ## Design notes
 
 - **Why the browser never talks to MQTT directly:** the API stays the single place for validation, logging and (later) auth ([ADR-0006](../adr/0006-websocket-push-rest-commands.md)).
 - **Why ingestion is inside the API:** one process means one hop from device to browser and one container less on a Pi. The ingestion code sits behind a port, so it can move into its own container if ever needed ([ADR-0003](../adr/0003-modular-monolith-ports-and-adapters.md)).
-- **Development mode:** `compose.dev.yaml` runs only the broker and database in Docker; web, API and simulator run on the host with hot reload.
+- **Development mode:** `compose.dev.yaml` runs only the broker and database in Docker (Colima on macOS); web, API and simulator run on the host with hot reload. See [development setup](../development-setup.md).
 - **Optional later container:** `analytics` (Python) reads the database and publishes results as JSON over MQTT ([ADR-0002](../adr/0002-typescript-monorepo.md)).
