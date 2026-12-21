@@ -40,18 +40,23 @@ Tooling: TypeScript 7, Oxlint (type-aware), dependency-cruiser, Prettier.
 
 ## Commands
 
-> Planned. Update this section when the skeleton lands (Milestone 0b).
+Run them inside the dev container: `scripts/dev <command>` from the host, or a terminal in VS Code attached to the container ([ADR-0010](docs/adr/0010-develop-in-a-dev-container.md)).
 
 ```bash
 pnpm install
-pnpm dev                 # web + api + simulator with hot reload (needs broker + db: pnpm infra:up)
-pnpm infra:up            # mosquitto + timescaledb via docker compose
-pnpm lint && pnpm typecheck
-pnpm test                # unit tests (Vitest)
-pnpm test:integration    # Testcontainers: real Mosquitto + TimescaleDB
-pnpm test:e2e            # Playwright against the full compose stack
-pnpm db:generate && pnpm db:migrate   # Drizzle migrations
+pnpm check               # everything CI runs: format, lint, architecture rules, types, tests
+pnpm format              # apply Prettier
+pnpm lint                # Oxlint, type-aware
+pnpm lint:arch           # dependency-cruiser boundaries
+pnpm typecheck
+pnpm test                # unit + contract tests (Vitest)
+pnpm test:watch
+pnpm test:integration    # empty until C3
 ```
+
+> Planned, not available yet: `pnpm dev`, `pnpm infra:up` (C3), `pnpm db:generate && pnpm db:migrate` (C3), `pnpm test:e2e` (C9).
+
+Enable the git hooks once per clone: `git config core.hooksPath .githooks`.
 
 ## Conventions
 
@@ -59,14 +64,14 @@ pnpm db:generate && pnpm db:migrate   # Drizzle migrations
 - Named exports only. File names in `kebab-case.ts`. One module = one folder with `index.ts` as its public surface.
 - Errors: domain functions return typed results for expected failures; throw only for bugs.
 - Time: always UTC `Date` / ISO 8601 strings in contracts. Inject the `Clock` port; never call `Date.now()` in domain code.
-- Conventional Commits (`feat(api): ...`, `fix(web): ...`, `docs(adr): ...`).
+- Conventional Commits (`feat(api): ...`, `fix(web): ...`, `docs(adr): ...`), authored by the maintainer with no AI co-author, session or "Generated with" lines.
 - Tests next to code (`*.test.ts`) for unit tests; integration tests in `apps/api/test/integration/`.
 
 ## Definition of done
 
 - [ ] Contract schema updated (if a boundary changed)
 - [ ] Unit tests for domain logic; integration test if an adapter changed
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` pass locally and in CI
+- [ ] `pnpm check` passes locally and in CI
 - [ ] Docs updated (README, diagrams, ADR) when behaviour or structure changed
 - [ ] Works with the simulator via `docker compose up`
 

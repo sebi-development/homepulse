@@ -18,12 +18,12 @@ Each checkpoint pull request updates its own row.
 
 | # | Checkpoint | Target date | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| C0 | [Lock the decisions](#c0-lock-the-decisions) | Dec 20 | none | In progress: ADR-0009 and the development setup accepted ([PR 1](https://github.com/sebi-development/homepulse/pull/1)). ADR-0010 and the roadmap dates are open |
-| C1 | [Workspace and quality gates](#c1-workspace-and-quality-gates) | Dec 22 | C0 (ADR-0009) | **Next** |
+| C0 | [Lock the decisions](#c0-lock-the-decisions) | Dec 20 | none | In progress: ADR-0009, the development setup and the roadmap dates are done. ADR-0011 is open |
+| C1 | [Workspace and quality gates](#c1-workspace-and-quality-gates) | Dec 22 | C0 (ADR-0009) | **In review** ([ADR-0010](adr/0010-develop-in-a-dev-container.md): dev container) |
 | C2 | [Contracts v1](#c2-contracts-v1) | Dec 28 | C1 | Not started |
 | C3 | [Local infrastructure and database schema](#c3-local-infrastructure-and-database-schema) | Dec 31 | C1, C2 | Not started |
 | C4 | [API skeleton](#c4-api-skeleton) | Jan 5 | C1, C3 | Not started |
-| C5 | [Simulator and ingestion](#c5-simulator-and-ingestion-the-hot-path) | Jan 11 | C2, C3, C4, ADR-0010 | Not started |
+| C5 | [Simulator and ingestion](#c5-simulator-and-ingestion-the-hot-path) | Jan 11 | C2, C3, C4, ADR-0011 | Not started |
 | C6 | [Realtime and read API](#c6-realtime-and-read-api) | Jan 13 | C4, C5 | Not started |
 | C7 | [Command round trip](#c7-command-round-trip) | Jan 18 | C5, C6 | Not started |
 | C8 | [Web skeleton](#c8-web-skeleton) | Jan 22 | C2, C6, C7 | Not started |
@@ -35,7 +35,7 @@ Work runs in order, C0 to C9. The arrows show which outputs a checkpoint consume
 
 ```mermaid
 flowchart LR
-    adr10["ADR-0010<br/>ingestion write path"]
+    adr10["ADR-0011<br/>ingestion write path"]
     c0["C0<br/>decisions"] --> c1["C1<br/>workspace + gates"]
     c1 --> c2["C2<br/>contracts v1"]
     c1 --> c3["C3<br/>infra + schema"]
@@ -61,7 +61,7 @@ flowchart LR
 | C2 | The workspace, strict `tsconfig` and Vitest projects from C1 |
 | C3 | The topic layout from C2 (Mosquitto ACL patterns) and the capability definitions (database `capability` rows) |
 | C4 | The Compose stack from C3 (readiness checks against the database and the broker) |
-| C5 | Contracts (C2), schema and repositories (C3), `buildApp`, event bus and `Clock` (C4), and the write-path decision in ADR-0010 |
+| C5 | Contracts (C2), schema and repositories (C3), `buildApp`, event bus and `Clock` (C4), and the write-path decision in ADR-0011 |
 | C6 | Domain events emitted by ingestion (C5), the `authenticate` hook and event bus (C4) |
 | C7 | The in-memory device registry and MQTT client (C5), the socket broadcaster (C6) |
 | C8 | Contract types (C2), the read API and `/ws` (C6), the command endpoint (C7) |
@@ -69,7 +69,7 @@ flowchart LR
 
 ### Timeline
 
-Proposed in the build plan of 2026-12-18. The roadmap is re-baselined to these dates as part of C0 (still open), so [roadmap.md](roadmap.md) shows the older M0b dates until then.
+Proposed in the build plan of 2026-12-18. Approved on 2026-12-21; [roadmap.md](roadmap.md) uses the same dates.
 
 ```mermaid
 gantt
@@ -170,9 +170,9 @@ Day counts assume Claude Code writes most of the code and the maintainer reviews
 - [x] ADR-0009, toolchain refresh: Node.js 26 LTS (Bun measured in C5), TypeScript 7, Oxlint and dependency-cruiser, PostgreSQL 18 with TimescaleDB 2.32, Drizzle 1.0 RC with postgres.js, Mosquitto 2.1 plugins, Vitest projects, Vite 8, Zod 4.5.
 - [x] [Development setup](development-setup.md) (macOS, Colima profile `homepulse`, nvm, pnpm) and `scripts/colima-up.sh`.
 - [x] This build plan in the repository.
-- [ ] ADR-0010, ingestion write path: in-memory device registry, batched writes, coalesced state, bounded buffer ([proposed choices](#design-choices-for-adr-0010-and-later-checkpoints)). Needed before C5.
-- [ ] New dates in `docs/roadmap.md` (the [timeline](#timeline) above). Needed before the next supervisor update.
-- [ ] Commit attribution trailers turned off in the local Claude Code settings.
+- [ ] ADR-0011, ingestion write path: in-memory device registry, batched writes, coalesced state, bounded buffer ([proposed choices](#design-choices-for-adr-0011-and-later-checkpoints)). Needed before C5.
+- [x] New dates in `docs/roadmap.md` (the [timeline](#timeline) above).
+- [x] Commit attribution turned off in `.claude/settings.json`.
 
 **Gate:** review only. Every decision in the [open decisions](#open-decisions) list has an ADR or a maintainer answer before the checkpoint that needs it starts.
 
@@ -192,7 +192,7 @@ Day counts assume Claude Code writes most of the code and the maintainer reviews
 - **Lint and format:** Oxlint with type-aware rules, and Prettier.
 - **Architecture rules** with dependency-cruiser, from [ADR-0003](adr/0003-modular-monolith-ports-and-adapters.md): `apps/api/src/domain/` imports no framework or Node.js I/O; a module never imports another module; no cycles; only `app.ts` imports adapters into modules.
 - **Vitest** with one root config and four projects: `unit`, `contract`, `integration`, `web`. Integration and web projects may stay empty until C3 and C8.
-- **Scripts:** `pnpm check` runs format check, lint, architecture rules, typecheck and unit tests. Separate `format`, `lint`, `lint:arch`, `typecheck`, `test`, `test:integration` scripts.
+- **Scripts:** `pnpm check` runs format check, lint, architecture rules, typecheck, unit and contract tests. Separate `format`, `lint`, `lint:arch`, `typecheck`, `test`, `test:integration` scripts.
 - **CI:** a GitHub Actions workflow on push and pull request: Node.js from `.node-version`, pnpm from `packageManager`, cached store, `pnpm install --frozen-lockfile`, `pnpm check`.
 - **Docs:** replace the "Planned" commands in `CLAUDE.md` with the real ones, and update its definition of done to `pnpm check`. Create `docs/measurements.md` with the C1 baseline.
 
@@ -298,7 +298,7 @@ Day counts assume Claude Code writes most of the code and the maintainer reviews
 
 | Where | Effort | Target | Depends on | Unblocks |
 | --- | --- | --- | --- | --- |
-| Local Claude Code | 5 days | Jan 11 | C2, C3, C4, ADR-0010 | C6, C7 |
+| Local Claude Code | 5 days | Jan 11 | C2, C3, C4, ADR-0011 | C6, C7 |
 
 **Goal:** simulated devices publish over the real broker, and every valid reading reaches the database with no database round trip per message.
 
@@ -478,15 +478,15 @@ Every frequent lookup has a fitting index or never touches the database:
 
 `telemetry` gets no foreign key to `device`: ingestion already checks every row against the registry, and a foreign key would add a lookup per row and block deleting a device that has years of history. Deleting a device is an explicit use case instead. The C3 index gate proves this table with real query plans.
 
-## Design choices for ADR-0010 and later checkpoints
+## Design choices for ADR-0011 and later checkpoints
 
-The toolchain choices are recorded in [ADR-0009](adr/0009-toolchain-refresh-node-26.md). The choices below were proposed in the same plan and become "Considered options" in ADR-0010 (ingestion write path) or in the checkpoint that needs them. Each recommendation wins on the same three tests: less work per request, fewer moving parts, and a story that can be defended in the thesis.
+The toolchain choices are recorded in [ADR-0009](adr/0009-toolchain-refresh-node-26.md). The choices below were proposed in the same plan and become "Considered options" in ADR-0011 (ingestion write path) or in the checkpoint that needs them. Each recommendation wins on the same three tests: less work per request, fewer moving parts, and a story that can be defended in the thesis.
 
 | Choice | Recommended, and why | Alternatives: pros and cons | Lands in |
 | --- | --- | --- | --- |
-| Telemetry writes | **Batched `unnest` insert and coalesced state upsert, once a second.** One transaction a second at any rate | One insert per message: simplest, collapses under load. `COPY`: fastest for bulk loads, awkward to combine with the state upsert in one transaction; worth it only past the C5 knee | ADR-0010, C5 |
-| Device lookup | **In-memory registry warmed at boot, updated by `meta`.** No database round trip per message | Query per message: always fresh, but a round trip on the hot path. A cache with expiry: more moving parts for data that only changes on `meta` | ADR-0010, C5 |
-| Database away | **Bounded buffer, oldest rows dropped and counted** | Unbounded buffer: no loss until memory runs out. Back-pressure to MQTT: the broker queues instead, but QoS 0 telemetry is dropped there anyway | ADR-0010, C5 |
+| Telemetry writes | **Batched `unnest` insert and coalesced state upsert, once a second.** One transaction a second at any rate | One insert per message: simplest, collapses under load. `COPY`: fastest for bulk loads, awkward to combine with the state upsert in one transaction; worth it only past the C5 knee | ADR-0011, C5 |
+| Device lookup | **In-memory registry warmed at boot, updated by `meta`.** No database round trip per message | Query per message: always fresh, but a round trip on the hot path. A cache with expiry: more moving parts for data that only changes on `meta` | ADR-0011, C5 |
+| Database away | **Bounded buffer, oldest rows dropped and counted** | Unbounded buffer: no loss until memory runs out. Back-pressure to MQTT: the broker queues instead, but QoS 0 telemetry is dropped there anyway | ADR-0011, C5 |
 | Command timeouts | **One timer per pending command.** Exact to the millisecond, nothing to poll; boot recovery covers crashes | A sweep every second over the partial index: survives restarts by design, but adds a query a second and up to a second of lateness | C7 |
 | Event bus | **About 40 lines of our own, typed and synchronous,** each handler isolated with try and catch | Node.js `EventEmitter`: built in, but untyped, and one throwing listener stops the rest. A library (mitt, emittery): typed, but a dependency for 40 lines | C4 |
 | Test database isolation | **One container per test run, a fresh database per test file created from a migrated template** (`CREATE DATABASE … TEMPLATE`). Files run in parallel and never share rows | Testcontainers snapshot and restore: built in, but one database and every connection closed first. Truncate between tests: cheap, leaks sequences and races in parallel | C3 |
@@ -496,10 +496,9 @@ The toolchain choices are recorded in [ADR-0009](adr/0009-toolchain-refresh-node
 
 | Decision | Proposal | Needed before |
 | --- | --- | --- |
-| ADR-0010, ingestion write path | The ADR-0010 rows of the table above | C5 |
+| ADR-0011, ingestion write path | The ADR-0011 rows of the table above | C5 |
 | Simulator config format | `devices.json` instead of `devices.yaml` (amends ADR-0007) | C5 |
 | `superseded` command status | Added to the contract and the data model | C7 |
-| Roadmap dates | Foundations end January 25, feature freeze moves to April 11, the schedule buffer is gone | Next supervisor update |
 
 ## Sources
 
