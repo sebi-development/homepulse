@@ -1,0 +1,31 @@
+# Development container (ADR-0010). Start through scripts/dev or VS Code.
+name: homepulse-dev
+
+services:
+  dev:
+    build: .
+    init: true
+    command: sleep infinity
+    working_dir: /workspace
+    environment:
+      HOMEPULSE_DEVCONTAINER: "1"
+      pnpm_config_store_dir: /pnpm/store
+    volumes:
+      - ..:/workspace
+      - pnpm-store:/pnpm/store
+      # One volume per workspace package: Linux builds stay inside the VM.
+      - root-node-modules:/workspace/node_modules
+      - api-node-modules:/workspace/apps/api/node_modules
+      - simulator-node-modules:/workspace/apps/simulator/node_modules
+      - web-node-modules:/workspace/apps/web/node_modules
+      - contracts-node-modules:/workspace/packages/contracts/node_modules
+      - config-node-modules:/workspace/packages/config/node_modules
+
+volumes:
+  pnpm-store:
+  root-node-modules:
+  api-node-modules:
+  simulator-node-modules:
+  web-node-modules:
+  contracts-node-modules:
+  config-node-modules:
