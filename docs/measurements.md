@@ -15,4 +15,4 @@ Numbers recorded at each checkpoint gate, for the evaluation chapter. Record the
 | Format check / lint / architecture / typecheck / tests | 0.22 / 0.12 / 0.17 / 0.20 / 1.42 s | none |
 | Image build with `--no-cache`, base image already pulled | 11.6 s | none |
 | Install into empty volumes | 1.6 s | none |
-| CI, pull request | not measured, nothing pushed yet | under 2 min |
+| CI, `ubuntu-24.04`, on push (commit `f07ae76`) | 23 s from trigger to finish, job 18 s | under 2 min |
