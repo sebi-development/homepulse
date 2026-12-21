@@ -1,0 +1,5 @@
+# Prose and diagrams are wrapped by hand.
+*.md
+pnpm-lock.yaml
+# Deliberately bad code used by the gate tests.
+tooling/fixtures/
