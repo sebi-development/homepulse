@@ -2,6 +2,8 @@
 
 Seven milestones from foundations to submission on **2027-04-30**. Each milestone is a **vertical slice**: it ends with something that runs end to end and can be demonstrated, not with a finished layer. Thesis writing runs in parallel from January.
 
+> **M0b is being built as ten checkpoints (C0 to C9)**, each with its own test gate: see the [foundation build plan](build-plan.md). It proposes new dates (foundations done January 25, feature freeze April 11), which replace the dates below once approved in C0.
+
 ```mermaid
 gantt
     title HomePulse roadmap, Nov 2026 to Apr 2027

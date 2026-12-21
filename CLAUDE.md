@@ -2,6 +2,7 @@
 
 Local-first smart home monitoring and control. Bachelor's thesis at VŠB-TUO, final deadline 2027-04-30.
 Read `docs/architecture/README.md` and the ADRs in `docs/adr/` before changing structure.
+The skeleton is built in checkpoints C0 to C9: before planning one, read its section, the [status](docs/build-plan.md#status) and the rules in `docs/build-plan.md`.
 
 ## How to work in this repo
 
@@ -76,5 +77,5 @@ pnpm db:generate && pnpm db:migrate   # Drizzle migrations
 | Why something is built this way | `docs/adr/` |
 | Diagrams (C4, sequences, ER) | `docs/architecture/` |
 | MQTT topics and payloads | `docs/architecture/06-mqtt-contract.md`, `packages/contracts/` |
-| What to build next | `docs/roadmap.md` |
+| What to build next | `docs/build-plan.md` (checkpoints), `docs/roadmap.md` (milestones) |
 | How things are tested and demoed | `docs/testing-strategy.md` |

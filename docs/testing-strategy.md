@@ -1,6 +1,6 @@
 # Testing and demonstration strategy
 
-The goal is confidence that each boundary works, at the lowest cost per test. Most tests are fast unit tests of pure domain logic; a smaller number run against **real** Mosquitto and TimescaleDB; a handful drive the whole system through the browser.
+The goal is confidence that each boundary works, at the lowest cost per test. Most tests are fast unit tests of pure domain logic; a smaller number run against **real** Mosquitto and TimescaleDB; a handful drive the whole system through the browser. During the foundations, every checkpoint ends with a gate of logic, edge-case and performance tests, listed in the [build plan](build-plan.md).
 
 ```mermaid
 flowchart TB
