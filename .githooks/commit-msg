@@ -1,0 +1,23 @@
+#!/bin/sh
+# Plain sh, so it runs on the host without Node.js.
+message=$(grep -v '^#' "$1")
+subject=$(printf '%s\n' "$message" | head -n 1)
+
+fail() {
+  echo "commit-msg: $1" >&2
+  exit 1
+}
+
+case "$subject" in
+  "Merge "* | "Revert "*) ;;
+  *)
+    printf '%s\n' "$subject" |
+      grep -Eq '^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9-]+\))?!?: .+' ||
+      fail "subject is not a Conventional Commit, for example 'feat(api): add health route'"
+    ;;
+esac
+
+if printf '%s\n' "$message" |
+  grep -Eiq '^co-authored-by:.*(claude|anthropic)|generated with .*claude code|^claude-session:|^https://claude\.ai/code/'; then
+  fail "remove the AI attribution lines"
+fi
