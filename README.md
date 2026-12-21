@@ -5,7 +5,7 @@
 > Bachelor's thesis project, VŠB – Technical University of Ostrava, Faculty of Electrical Engineering and Computer Science.
 > *Development of a Web Application for Local Smart Home Monitoring and Control* (*Vývoj webové aplikace pro lokální správu a monitoring chytré domácnosti*).
 
-**Status:** Milestone 0, foundations. Architecture, decisions and roadmap are defined; the runnable skeleton is next. See the [roadmap](docs/roadmap.md).
+**Status:** Milestone 0, foundations. Architecture, decisions and roadmap are defined; the runnable skeleton is next. See the [roadmap](docs/roadmap.md) and the [foundation build plan](docs/build-plan.md).
 
 ---
 
@@ -98,5 +98,6 @@ The simulator starts automatically, so the dashboard shows live data on first ru
 - [MQTT device contract](docs/architecture/06-mqtt-contract.md)
 - [Architecture Decision Records](docs/adr/README.md)
 - [Roadmap and milestones](docs/roadmap.md)
+- [Foundation build plan, checkpoints C0 to C9](docs/build-plan.md)
 - [Testing and demonstration strategy](docs/testing-strategy.md)
 - [Development setup (macOS + Colima)](docs/development-setup.md)
