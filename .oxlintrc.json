@@ -1,0 +1,27 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
+  "options": { "typeAware": true },
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/consistent-type-imports": "error",
+    "import/no-default-export": "error"
+  },
+  "overrides": [
+    { "files": ["**/*.test.ts"], "rules": { "typescript/no-non-null-assertion": "off" } },
+    { "files": ["**/*.config.ts"], "rules": { "import/no-default-export": "off" } },
+    {
+      "files": ["**/apps/api/src/domain/**"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          { "object": "Date", "property": "now", "message": "Use the Clock port in domain code." }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": ["tooling/fixtures/**"]
+}

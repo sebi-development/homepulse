@@ -72,9 +72,9 @@ homepulse/
 │   └── analytics/    optional Python service (later)
 ├── packages/
 │   ├── contracts/    Zod schemas shared by web, api and simulator
-│   └── config/       shared tsconfig, Oxlint and Prettier presets
+│   └── config/       shared tsconfig
 ├── infra/            Compose files, Mosquitto and database config
-├── scripts/          developer scripts (Colima VM setup)
+├── scripts/          developer scripts (Colima VM, dev container)
 ├── docs/             architecture, ADRs, roadmap, testing strategy
 └── e2e/              Playwright end-to-end tests
 ```

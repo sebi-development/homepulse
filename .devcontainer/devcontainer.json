@@ -1,0 +1,13 @@
+{
+  "name": "HomePulse",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  "postCreateCommand": "pnpm install --frozen-lockfile",
+  "customizations": {
+    "vscode": {
+      "extensions": ["oxc.oxc-vscode", "esbenp.prettier-vscode"]
+    }
+  }
+}

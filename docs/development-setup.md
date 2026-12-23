@@ -1,5 +1,30 @@
 # Development setup (macOS + Colima)
 
+> **Since [ADR-0010](adr/0010-develop-in-a-dev-container.md), Node.js and pnpm run in a dev container.** Start with the section below. The nvm and pnpm installation further down is only needed to run the tools directly on a host.
+
+## Dev container
+
+1. Install Colima and Docker: `brew install colima docker docker-compose docker-buildx`, then apply the `cliPluginsExtraDirs` setting [below](#one-time-install). Check that `docker compose version` works.
+2. `scripts/colima-up.sh`
+3. `scripts/dev pnpm install`
+4. `git config core.hooksPath .githooks`
+5. `scripts/dev pnpm check`
+
+In VS Code or Cursor, run **Dev Containers: Reopen in Container** to get types and lint hints. Commit and push from the host; the hooks run their checks inside the container.
+
+File watching needs the VM to forward file events. Check with `grep mountInotify ~/.colima/homepulse/colima.yaml`. If it says `false`, restart the VM:
+
+```bash
+colima stop homepulse && colima start homepulse --mount-inotify
+```
+
+## Removing it from the Mac
+
+1. `docker compose -f .devcontainer/compose.yaml down -v --rmi all` removes the container, image and volumes.
+2. `colima delete homepulse`, then delete the repository folder.
+3. Optional, shared with other projects: `brew uninstall colima docker docker-compose docker-buildx gh`, the `~/.docker/config.json` entry and the VS Code extensions.
+4. Optional, not needed for HomePulse: nvm (`~/.nvm`), the standalone pnpm (`~/Library/pnpm`) and their lines in `~/.zshrc`.
+
 The reference workstation is an Apple silicon Mac (MacBook Air or Pro) with Docker running inside a Colima virtual machine. Application code (API, simulator, web) runs directly on macOS with hot reload. Only the infrastructure (Mosquitto, TimescaleDB) and the Testcontainers used by integration tests run in Docker.
 
 Any Docker-compatible engine works. This page lists what is specific to Colima so that a fresh Mac reaches a green `pnpm check` and `pnpm test:integration` on the first try.

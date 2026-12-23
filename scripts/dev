@@ -1,0 +1,22 @@
+#!/bin/sh
+# Run a command in the dev container: scripts/dev pnpm check
+# Inside the container it runs the command directly.
+set -eu
+
+if [ "${HOMEPULSE_DEVCONTAINER:-}" = "1" ]; then
+  exec "$@"
+fi
+
+compose_file="$(cd "$(dirname "$0")/.." && pwd)/.devcontainer/compose.yaml"
+
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker is not running. Start it with scripts/colima-up.sh" >&2
+  exit 1
+fi
+
+docker compose -f "$compose_file" up -d dev >&2
+
+if [ -t 0 ] && [ -t 1 ]; then
+  exec docker compose -f "$compose_file" exec dev "$@"
+fi
+exec docker compose -f "$compose_file" exec -T dev "$@"
